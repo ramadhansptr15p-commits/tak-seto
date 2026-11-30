@@ -89,6 +89,35 @@ function handleReservation(event) {
         return;
     }
 
+    // Simpan pesanan agar dapat dibaca dashboard admin pada browser yang sama.
+    const order = {
+        id: `#NS-${Date.now()}`,
+        nama: custName,
+        cabang: branchName,
+        menu: menuOrdered,
+        total: totalPrice,
+        tamu: guestCount,
+        tanggal: visitDate,
+        jam: visitTime,
+        metode: paymentMethod,
+        catatan: notes,
+        status: "Diproses",
+        dibuatPada: new Date().toISOString()
+    };
+
+    try {
+        const daftarPesanan = JSON.parse(localStorage.getItem("neosantaraOrders") || "[]");
+        if (!Array.isArray(daftarPesanan)) {
+            throw new Error("Data pesanan tersimpan tidak valid.");
+        }
+        daftarPesanan.unshift(order);
+        localStorage.setItem("neosantaraOrders", JSON.stringify(daftarPesanan));
+    } catch (error) {
+        alert("Pesanan tidak dapat disimpan untuk dashboard. Coba buka website melalui server lokal dan pastikan penyimpanan browser aktif.");
+        console.error("Gagal menyimpan pesanan:", error);
+        return;
+    }
+
     const pesan = `Halo *${branchName}*, saya ingin melakukan pemesanan/reservasi:%0A%0A` +
         `*Nama:* ${custName}%0A` +
         `*Menu Dipesan:* ${menuOrdered}%0A` +
